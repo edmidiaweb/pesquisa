@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+ 
+
+<title>Pesquisa de Opinião dos Funcionários</title>
+
+ 
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+ 
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: #f1f5f9;
+
+    margin: 0;
+
+    padding: 15px;
+
+    color: #1e293b;
+
+}
+
+ 
+
+.container {
+
+    max-width: 650px;
+
+    margin: auto;
+
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+
+}
+
+ 
+
+h1 {
+
+    text-align: center;
+
+    color: #14532d;
+
+    font-size: 26px;
+
+}
+
+ 
+
+.intro {
+
+    text-align: center;
+
+    line-height: 1.7;
+
+}
+
+ 
+
+.aviso {
+
+    background: #dcfce7;
+
+    padding: 15px;
+
+    border-radius: 10px;
+
+    margin: 20px 0;
+
+}
+
+ 
+
+.pergunta {
+
+    margin-bottom: 25px;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid #ddd;
+
+}
+
+ 
+
+.pergunta h3 {
+
+    font-size: 18px;
+
+    line-height: 1.5;
+
+}
+
+ 
+
+.opcoes {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 10px;
+
+}
+
+ 
+
+.opcao {
+
+    padding: 15px 5px;
+
+    border: 2px solid #ddd;
+
+    border-radius: 12px;
+
+    background: white;
+
+    cursor: pointer;
+
+    font-size: 15px;
+
+    text-align: center;
+
+}
+
+ 
+
+.opcao span {
+
+    display: block;
+
+    font-size: 32px;
+
+    margin-bottom: 8px;
+
+}
+
+ 
+
+.opcao.selecionada {
+
+    border-color: #15803d;
+
+    background: #dcfce7;
+
+}
+
+ 
+
+select, textarea {
+
+    width: 100%;
+
+    padding: 14px;
+
+    font-size: 16px;
+
+    border: 1px solid #aaa;
+
+    border-radius: 8px;
+
+}
+
+ 
+
+textarea {
+
+    min-height: 90px;
+
+}
+
+ 
+
+button.enviar {
+
+    width: 100%;
+
+    padding: 18px;
+
+    background: #15803d;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 10px;
+
+    font-size: 19px;
+
+    cursor: pointer;
+
+}
+
+ 
+
+button:focus-visible,
+
+select:focus-visible,
+
+textarea:focus-visible {
+
+    outline: 3px solid #2563eb;
+
+    outline-offset: 3px;
+
+}
+
+ 
+
+.progresso {
+
+    background: #e2e8f0;
+
+    height: 12px;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    margin: 20px 0;
+
+}
+
+ 
+
+.barra {
+
+    height: 100%;
+
+    width: 0;
+
+    background: #22c55e;
+
+    transition: width 0.3s;
+
+}
+
+ 
+
+@media(max-width: 400px) {
+
+    .opcoes {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+ 
+
+<body>
+
+ 
+
+<div class="container">
+
+ 
+
+<h1>Pesquisa de Opinião</h1>
+
+ 
+
+<p class="intro">
+
+Queremos ouvir você!<br>
+
+Sua opinião ajuda a melhorar nosso local de trabalho.
+
+</p>
+
+ 
+
+<div class="aviso">
+
+<strong>Esta pesquisa é anônima.</strong>
+
+<p>
+
+Não pedimos seu nome, matrícula ou empresa.
+
+Responda com sinceridade.
+
+</p>
+
+</div>
+
+ 
+
+<label for="setor"><strong>Em qual setor você trabalha?</strong></label>
+
+ 
+
+<select id="setor" required>
+
+<option value="">Escolha seu setor</option>
+
+<option>Cozinha</option>
+
+<option>Atendimento e garçons</option>
+
+<option>Limpeza</option>
+
+<option>Segurança</option>
+
+<option>Manutenção</option>
+
+<option>Administrativo</option>
+
+<option>Outro setor</option>
+
+</select>
+
+ 
+
+<p id="contador" aria-live="polite"></p>
+
+ 
+
+<div class="progresso">
+
+<div class="barra" id="barra"></div>
+
+</div>
+
+ 
+
+<form id="formulario">
+
+ 
+
+<div id="perguntas"></div>
+
+ 
+
+<h3>O que está bom no seu trabalho?</h3>
+
+<textarea id="positivo" maxlength="500"
+
+placeholder="Se quiser, escreva aqui. Não coloque nomes."></textarea>
+
+ 
+
+<h3>O que precisa melhorar?</h3>
+
+<textarea id="melhoria" maxlength="500"
+
+placeholder="Se quiser, escreva aqui. Não coloque nomes."></textarea>
+
+ 
+
+<br><br>
+
+ 
+
+<button class="enviar" type="submit">
+
+Enviar pesquisa
+
+</button>
+
+ 
+
+</form>
+
+ 
+
+<div id="mensagem" role="status" aria-live="polite"></div>
+
+ 
+
+</div>
+
+ 
+
+<script>
+
+ 
+
+// Perguntas da pesquisa
+
+ 
+
+const perguntas = [
+
+ 
+
+{
+
+categoria: "Ambiente de trabalho",
+
+texto: "Você tem os materiais necessários para trabalhar?"
+
+},
+
+ 
+
+{
+
+categoria: "Ambiente de trabalho",
+
+texto: "Seu local de trabalho é limpo e organizado?"
+
+},
+
+ 
+
+{
+
+categoria: "Ambiente de trabalho",
+
+texto: "Você se sente seguro no trabalho?"
+
+},
+
+ 
+
+{
+
+categoria: "Comunicação",
+
+texto: "Você recebe as informações necessárias para trabalhar?"
+
+},
+
+ 
+
+{
+
+categoria: "Comunicação",
+
+texto: "Você sabe com quem falar quando precisa de ajuda?"
+
+},
+
+ 
+
+{
+
+categoria: "Comunicação",
+
+texto: "As mudanças no trabalho são explicadas para você?"
+
+},
+
+ 
+
+{
+
+categoria: "Liderança",
+
+texto: "Seu responsável ajuda quando você precisa?"
+
+},
+
+ 
+
+{
+
+categoria: "Liderança",
+
+texto: "Seu responsável trata você com respeito?"
+
+},
+
+ 
+
+{
+
+categoria: "Liderança",
+
+texto: "Os problemas que você comunica são resolvidos?"
+
+},
+
+ 
+
+{
+
+categoria: "Trabalho em equipe",
+
+texto: "As pessoas do seu setor trabalham bem juntas?"
+
+},
+
+ 
+
+{
+
+categoria: "Trabalho em equipe",
+
+texto: "Os outros setores ajudam quando necessário?"
+
+},
+
+ 
+
+{
+
+categoria: "Trabalho em equipe",
+
+texto: "Existe respeito entre os diferentes setores?"
+
+},
+
+ 
+
+{
+
+categoria: "Organização",
+
+texto: "Você sabe exatamente o que precisa fazer?"
+
+},
+
+ 
+
+{
+
+categoria: "Organização",
+
+texto: "Você consegue terminar suas tarefas dentro do horário?"
+
+},
+
+ 
+
+{
+
+categoria: "Organização",
+
+texto: "Você recebe orientação para fazer seu trabalho?"
+
+},
+
+ 
+
+{
+
+categoria: "Respeito",
+
+texto: "As pessoas tratam você com respeito?"
+
+},
+
+ 
+
+{
+
+categoria: "Respeito",
+
+texto: "Você consegue falar sobre problemas sem sentir medo?"
+
+},
+
+ 
+
+{
+
+categoria: "Respeito",
+
+texto: "Você consegue trabalhar sem sofrer pressão exagerada?"
+
+},
+
+ 
+
+{
+
+categoria: "Satisfação",
+
+texto: "Você gosta de trabalhar neste local?"
+
+},
+
+ 
+
+{
+
+categoria: "Satisfação",
+
+texto: "Você acredita que este local pode melhorar?"
+
+}
+
+ 
+
+];
+
+ 
+
+// Respostas escolhidas
+
+ 
+
+const respostas = {};
+
+ 
+
+// Opções visuais
+
+ 
+
+const opcoes = [
+
+{
+
+valor: 100,
+
+emoji: "😊",
+
+texto: "Sim, sempre"
+
+},
+
+{
+
+valor: 50,
+
+emoji: "😐",
+
+texto: "Às vezes"
+
+},
+
+{
+
+valor: 0,
+
+emoji: "😟",
+
+texto: "Não"
+
+}
+
+];
+
+ 
+
+// Criar perguntas
+
+ 
+
+const area = document.getElementById("perguntas");
+
+ 
+
+perguntas.forEach((pergunta, indice) => {
+
+ 
+
+    const bloco = document.createElement("div");
+
+    bloco.className = "pergunta";
+
+ 
+
+    const titulo = document.createElement("h3");
+
+    titulo.textContent =
+
+        (indice + 1) + ". " + pergunta.texto;
+
+ 
+
+    bloco.appendChild(titulo);
+
+ 
+
+    const grupo = document.createElement("div");
+
+    grupo.className = "opcoes";
+
+ 
+
+    opcoes.forEach(opcao => {
+
+ 
+
+        const botao = document.createElement("button");
+
+ 
+
+        botao.type = "button";
+
+        botao.className = "opcao";
+
+        botao.setAttribute("aria-pressed", "false");
+
+ 
+
+        const emoji = document.createElement("span");
+
+        emoji.textContent = opcao.emoji;
+
+        emoji.setAttribute("aria-hidden", "true");
+
+ 
+
+        const legenda = document.createElement("span");
+
+        legenda.textContent = opcao.texto;
+
+        legenda.style.fontSize = "15px";
+
+ 
+
+        botao.appendChild(emoji);
+
+        botao.appendChild(legenda);
+
+ 
+
+        botao.addEventListener("click", () => {
+
+ 
+
+            respostas[indice] = opcao.valor;
+
+ 
+
+            grupo.querySelectorAll("button")
+
+                .forEach(b => {
+
+                    b.classList.remove("selecionada");
+
+                    b.setAttribute("aria-pressed", "false");
+
+                });
+
+ 
+
+            botao.classList.add("selecionada");
+
+            botao.setAttribute("aria-pressed", "true");
+
+ 
+
+            atualizarProgresso();
+
+ 
+
+        });
+
+ 
+
+        grupo.appendChild(botao);
+
+ 
+
+    });
+
+ 
+
+    bloco.appendChild(grupo);
+
+    area.appendChild(bloco);
+
+ 
+
+});
+
+ 
+
+// Atualizar progresso
+
+ 
+
+function atualizarProgresso() {
+
+ 
+
+    const total = perguntas.length;
+
+    const respondidas = Object.keys(respostas).length;
+
+ 
+
+    const percentual = (respondidas / total) * 100;
+
+ 
+
+    document.getElementById("barra").style.width =
+
+        percentual + "%";
+
+ 
+
+    document.getElementById("contador").textContent =
+
+        respondidas + " de " + total + " perguntas respondidas";
+
+ 
+
+}
+
+ 
+
+atualizarProgresso();
+
+ 
+
+// Enviar pesquisa
+
+ 
+
+document.getElementById("formulario")
+
+.addEventListener("submit", function(evento) {
+
+ 
+
+    evento.preventDefault();
+
+ 
+
+    const setor = document.getElementById("setor").value;
+
+ 
+
+    if (!setor) {
+
+        alert("Escolha seu setor.");
+
+        document.getElementById("setor").focus();
+
+        return;
+
+    }
+
+ 
+
+    if (Object.keys(respostas).length !== perguntas.length) {
+
+        alert("Responda todas as perguntas antes de enviar.");
+
+        return;
+
+    }
+
+ 
+
+    const resultado = {
+
+ 
+
+        setor: setor,
+
+ 
+
+        respostas: perguntas.map((pergunta, indice) => ({
+
+            categoria: pergunta.categoria,
+
+            pergunta: pergunta.texto,
+
+            pontuacao: respostas[indice]
+
+        })),
+
+ 
+
+        pontosPositivos:
+
+            document.getElementById("positivo").value,
+
+ 
+
+        pontosMelhoria:
+
+            document.getElementById("melhoria").value
+
+ 
+
+    };
+
+ 
+
+    // Demonstração local.
+
+    // Não envia dados para nenhum servidor.
+
+    // A integração com banco de dados será feita depois.
+
+ 
+
+    console.log("Resultado da pesquisa:", resultado);
+
+ 
+
+    document.getElementById("mensagem").textContent =
+
+        "Respostas preparadas. Esta versão ainda não envia os dados.";
+
+ 
+
+});
+
+</script>
+
+ 
+
+</body>
+
+</html>
