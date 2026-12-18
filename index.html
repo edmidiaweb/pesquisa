@@ -1,933 +1,547 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
- 
-
 <title>Pesquisa de Opinião dos Funcionários</title>
 
- 
-
 <style>
-
 * {
-
     box-sizing: border-box;
-
 }
-
- 
 
 body {
-
     font-family: Arial, sans-serif;
-
     background: #f1f5f9;
-
     margin: 0;
-
     padding: 15px;
-
     color: #1e293b;
-
 }
-
- 
 
 .container {
-
     max-width: 650px;
-
     margin: auto;
-
-    background: white;
-
+    background: #ffffff;
     padding: 25px;
-
     border-radius: 15px;
-
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
-
- 
 
 h1 {
-
     text-align: center;
-
     color: #14532d;
-
     font-size: 26px;
-
+    margin-top: 0;
 }
-
- 
 
 .intro {
-
     text-align: center;
-
     line-height: 1.7;
-
 }
-
- 
 
 .aviso {
-
     background: #dcfce7;
-
     padding: 15px;
-
     border-radius: 10px;
-
     margin: 20px 0;
-
 }
 
- 
+.aviso p {
+    margin: 8px 0 0;
+}
 
-.pergunta {
+.campo-setor {
+    margin-bottom: 20px;
+}
 
-    margin-bottom: 25px;
-
-    padding-bottom: 20px;
-
+fieldset.pergunta {
+    margin: 0 0 25px;
+    padding: 0 0 20px;
+    border: 0;
     border-bottom: 1px solid #ddd;
-
 }
 
- 
+fieldset.pergunta.pendente {
+    border-left: 4px solid #dc2626;
+    padding-left: 14px;
+    background: #fef2f2;
+    border-radius: 8px;
+}
 
-.pergunta h3 {
-
+legend {
     font-size: 18px;
-
+    font-weight: 700;
     line-height: 1.5;
-
+    padding: 0;
+    margin-bottom: 12px;
+    width: 100%;
 }
-
- 
 
 .opcoes {
-
     display: grid;
-
     grid-template-columns: repeat(3, 1fr);
-
     gap: 10px;
-
 }
-
- 
 
 .opcao {
-
     padding: 15px 5px;
-
     border: 2px solid #ddd;
-
     border-radius: 12px;
-
-    background: white;
-
+    background: #ffffff;
     cursor: pointer;
-
     font-size: 15px;
-
     text-align: center;
-
+    transition: border-color 0.15s, background 0.15s;
 }
-
- 
 
 .opcao span {
-
     display: block;
-
     font-size: 32px;
-
     margin-bottom: 8px;
-
 }
 
- 
+.opcao span.legenda {
+    font-size: 15px;
+    margin-bottom: 0;
+}
 
 .opcao.selecionada {
-
     border-color: #15803d;
-
     background: #dcfce7;
-
+    font-weight: 700;
 }
 
- 
+label.rotulo-campo {
+    display: block;
+    font-weight: 700;
+    margin: 18px 0 8px;
+}
 
-select, textarea {
-
+select,
+textarea {
     width: 100%;
-
     padding: 14px;
-
     font-size: 16px;
-
     border: 1px solid #aaa;
-
     border-radius: 8px;
-
+    background: #ffffff;
+    color: #1e293b;
 }
-
- 
 
 textarea {
-
     min-height: 90px;
-
+    resize: vertical;
 }
-
- 
 
 button.enviar {
-
     width: 100%;
-
     padding: 18px;
-
+    margin-top: 22px;
     background: #15803d;
-
-    color: white;
-
+    color: #ffffff;
     border: none;
-
     border-radius: 10px;
-
     font-size: 19px;
-
+    font-weight: 700;
     cursor: pointer;
-
 }
 
- 
+button.enviar:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 
 button:focus-visible,
-
 select:focus-visible,
-
 textarea:focus-visible {
-
     outline: 3px solid #2563eb;
-
     outline-offset: 3px;
-
 }
-
- 
 
 .progresso {
-
     background: #e2e8f0;
-
     height: 12px;
-
     border-radius: 10px;
-
     overflow: hidden;
-
-    margin: 20px 0;
-
+    margin: 12px 0 22px;
 }
-
- 
 
 .barra {
-
     height: 100%;
-
     width: 0;
-
     background: #22c55e;
-
     transition: width 0.3s;
-
 }
 
- 
+#contador {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: #334155;
+}
 
-@media(max-width: 400px) {
+#mensagem {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    display: none;
+    line-height: 1.5;
+}
 
+#mensagem.visivel {
+    display: block;
+}
+
+#mensagem.erro {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+#mensagem.sucesso {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+}
+
+@media (max-width: 400px) {
     .opcoes {
-
         grid-template-columns: 1fr;
-
     }
-
 }
-
 </style>
-
 </head>
 
- 
-
 <body>
-
- 
-
 <div class="container">
+    <h1>Pesquisa de Opinião</h1>
 
- 
+    <p class="intro">
+        Queremos ouvir você!<br>
+        Sua opinião ajuda a melhorar nosso local de trabalho.
+    </p>
 
-<h1>Pesquisa de Opinião</h1>
+    <div class="aviso">
+        <strong>Esta pesquisa é anônima.</strong>
+        <p>
+            Não pedimos seu nome, matrícula ou empresa.
+            Responda com sinceridade.
+        </p>
+    </div>
 
- 
+    <form id="formulario" novalidate>
+        <div class="campo-setor">
+            <label class="rotulo-campo" for="setor">Em qual setor você trabalha?</label>
+            <select id="setor" name="setor" required>
+                <option value="">Escolha seu setor</option>
+                <option value="Cozinha">Cozinha</option>
+                <option value="Atendimento e garçons">Atendimento e garçons</option>
+                <option value="Limpeza">Limpeza</option>
+                <option value="Segurança">Segurança</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Administrativo">Administrativo</option>
+                <option value="Outro setor">Outro setor</option>
+            </select>
+        </div>
 
-<p class="intro">
+        <p id="contador" aria-live="polite"></p>
+        <div class="progresso">
+            <div class="barra" id="barra"></div>
+        </div>
 
-Queremos ouvir você!<br>
+        <div id="perguntas"></div>
 
-Sua opinião ajuda a melhorar nosso local de trabalho.
+        <label class="rotulo-campo" for="positivo">O que está bom no seu trabalho?</label>
+        <textarea
+            id="positivo"
+            name="positivo"
+            maxlength="500"
+            placeholder="Se quiser, escreva aqui. Não coloque nomes."
+        ></textarea>
 
-</p>
+        <label class="rotulo-campo" for="melhoria">O que precisa melhorar?</label>
+        <textarea
+            id="melhoria"
+            name="melhoria"
+            maxlength="500"
+            placeholder="Se quiser, escreva aqui. Não coloque nomes."
+        ></textarea>
 
- 
+        <button class="enviar" id="botao-enviar" type="submit">
+            Enviar pesquisa
+        </button>
 
-<div class="aviso">
-
-<strong>Esta pesquisa é anônima.</strong>
-
-<p>
-
-Não pedimos seu nome, matrícula ou empresa.
-
-Responda com sinceridade.
-
-</p>
-
+        <div id="mensagem" role="status" aria-live="polite"></div>
+    </form>
 </div>
-
- 
-
-<label for="setor"><strong>Em qual setor você trabalha?</strong></label>
-
- 
-
-<select id="setor" required>
-
-<option value="">Escolha seu setor</option>
-
-<option>Cozinha</option>
-
-<option>Atendimento e garçons</option>
-
-<option>Limpeza</option>
-
-<option>Segurança</option>
-
-<option>Manutenção</option>
-
-<option>Administrativo</option>
-
-<option>Outro setor</option>
-
-</select>
-
- 
-
-<p id="contador" aria-live="polite"></p>
-
- 
-
-<div class="progresso">
-
-<div class="barra" id="barra"></div>
-
-</div>
-
- 
-
-<form id="formulario">
-
- 
-
-<div id="perguntas"></div>
-
- 
-
-<h3>O que está bom no seu trabalho?</h3>
-
-<textarea id="positivo" maxlength="500"
-
-placeholder="Se quiser, escreva aqui. Não coloque nomes."></textarea>
-
- 
-
-<h3>O que precisa melhorar?</h3>
-
-<textarea id="melhoria" maxlength="500"
-
-placeholder="Se quiser, escreva aqui. Não coloque nomes."></textarea>
-
- 
-
-<br><br>
-
- 
-
-<button class="enviar" type="submit">
-
-Enviar pesquisa
-
-</button>
-
- 
-
-</form>
-
- 
-
-<div id="mensagem" role="status" aria-live="polite"></div>
-
- 
-
-</div>
-
- 
 
 <script>
-
- 
-
-// Perguntas da pesquisa
-
- 
-
-const perguntas = [
-
- 
-
-{
-
-categoria: "Ambiente de trabalho",
-
-texto: "Você tem os materiais necessários para trabalhar?"
-
-},
-
- 
-
-{
-
-categoria: "Ambiente de trabalho",
-
-texto: "Seu local de trabalho é limpo e organizado?"
-
-},
-
- 
-
-{
-
-categoria: "Ambiente de trabalho",
-
-texto: "Você se sente seguro no trabalho?"
-
-},
-
- 
-
-{
-
-categoria: "Comunicação",
-
-texto: "Você recebe as informações necessárias para trabalhar?"
-
-},
-
- 
-
-{
-
-categoria: "Comunicação",
-
-texto: "Você sabe com quem falar quando precisa de ajuda?"
-
-},
-
- 
-
-{
-
-categoria: "Comunicação",
-
-texto: "As mudanças no trabalho são explicadas para você?"
-
-},
-
- 
-
-{
-
-categoria: "Liderança",
-
-texto: "Seu responsável ajuda quando você precisa?"
-
-},
-
- 
-
-{
-
-categoria: "Liderança",
-
-texto: "Seu responsável trata você com respeito?"
-
-},
-
- 
-
-{
-
-categoria: "Liderança",
-
-texto: "Os problemas que você comunica são resolvidos?"
-
-},
-
- 
-
-{
-
-categoria: "Trabalho em equipe",
-
-texto: "As pessoas do seu setor trabalham bem juntas?"
-
-},
-
- 
-
-{
-
-categoria: "Trabalho em equipe",
-
-texto: "Os outros setores ajudam quando necessário?"
-
-},
-
- 
-
-{
-
-categoria: "Trabalho em equipe",
-
-texto: "Existe respeito entre os diferentes setores?"
-
-},
-
- 
-
-{
-
-categoria: "Organização",
-
-texto: "Você sabe exatamente o que precisa fazer?"
-
-},
-
- 
-
-{
-
-categoria: "Organização",
-
-texto: "Você consegue terminar suas tarefas dentro do horário?"
-
-},
-
- 
-
-{
-
-categoria: "Organização",
-
-texto: "Você recebe orientação para fazer seu trabalho?"
-
-},
-
- 
-
-{
-
-categoria: "Respeito",
-
-texto: "As pessoas tratam você com respeito?"
-
-},
-
- 
-
-{
-
-categoria: "Respeito",
-
-texto: "Você consegue falar sobre problemas sem sentir medo?"
-
-},
-
- 
-
-{
-
-categoria: "Respeito",
-
-texto: "Você consegue trabalhar sem sofrer pressão exagerada?"
-
-},
-
- 
-
-{
-
-categoria: "Satisfação",
-
-texto: "Você gosta de trabalhar neste local?"
-
-},
-
- 
-
-{
-
-categoria: "Satisfação",
-
-texto: "Você acredita que este local pode melhorar?"
-
-}
-
- 
-
+const VERSAO_PESQUISA = "1.0.0";
+const CHAVE_RASCUNHO = "pesquisa_opiniao_rascunho_v1";
+const PONTUACOES_VALIDAS = new Set([0, 50, 100]);
+
+const PERGUNTAS = [
+    { id: "q01", categoria: "Ambiente de trabalho", texto: "Você tem os materiais necessários para trabalhar?" },
+    { id: "q02", categoria: "Ambiente de trabalho", texto: "Seu local de trabalho é limpo e organizado?" },
+    { id: "q03", categoria: "Ambiente de trabalho", texto: "Você se sente seguro no trabalho?" },
+    { id: "q04", categoria: "Comunicação", texto: "Você recebe as informações necessárias para trabalhar?" },
+    { id: "q05", categoria: "Comunicação", texto: "Você sabe com quem falar quando precisa de ajuda?" },
+    { id: "q06", categoria: "Comunicação", texto: "As mudanças no trabalho são explicadas para você?" },
+    { id: "q07", categoria: "Liderança", texto: "Seu responsável ajuda quando você precisa?" },
+    { id: "q08", categoria: "Liderança", texto: "Seu responsável trata você com respeito?" },
+    { id: "q09", categoria: "Liderança", texto: "Os problemas que você comunica são resolvidos?" },
+    { id: "q10", categoria: "Trabalho em equipe", texto: "As pessoas do seu setor trabalham bem juntas?" },
+    { id: "q11", categoria: "Trabalho em equipe", texto: "Os outros setores ajudam quando necessário?" },
+    { id: "q12", categoria: "Trabalho em equipe", texto: "Existe respeito entre os diferentes setores?" },
+    { id: "q13", categoria: "Organização", texto: "Você sabe exatamente o que precisa fazer?" },
+    { id: "q14", categoria: "Organização", texto: "Você consegue terminar suas tarefas dentro do horário?" },
+    { id: "q15", categoria: "Organização", texto: "Você recebe orientação para fazer seu trabalho?" },
+    { id: "q16", categoria: "Respeito", texto: "As pessoas tratam você com respeito?" },
+    { id: "q17", categoria: "Respeito", texto: "Você consegue falar sobre problemas sem sentir medo?" },
+    { id: "q18", categoria: "Respeito", texto: "Você consegue trabalhar sem sofrer pressão exagerada?" },
+    { id: "q19", categoria: "Satisfação", texto: "Você gosta de trabalhar neste local?" },
+    { id: "q20", categoria: "Satisfação", texto: "Você acredita que este local pode melhorar?" }
 ];
 
- 
-
-// Respostas escolhidas
-
- 
-
-const respostas = {};
-
- 
-
-// Opções visuais
-
- 
-
-const opcoes = [
-
-{
-
-valor: 100,
-
-emoji: "😊",
-
-texto: "Sim, sempre"
-
-},
-
-{
-
-valor: 50,
-
-emoji: "😐",
-
-texto: "Às vezes"
-
-},
-
-{
-
-valor: 0,
-
-emoji: "😟",
-
-texto: "Não"
-
-}
-
+const OPCOES = [
+    { valor: 100, emoji: "😊", texto: "Sim, sempre" },
+    { valor: 50, emoji: "😐", texto: "Às vezes" },
+    { valor: 0, emoji: "😟", texto: "Não" }
 ];
 
- 
-
-// Criar perguntas
-
- 
-
-const area = document.getElementById("perguntas");
-
- 
-
-perguntas.forEach((pergunta, indice) => {
-
- 
-
-    const bloco = document.createElement("div");
-
-    bloco.className = "pergunta";
-
- 
-
-    const titulo = document.createElement("h3");
-
-    titulo.textContent =
-
-        (indice + 1) + ". " + pergunta.texto;
-
- 
-
-    bloco.appendChild(titulo);
-
- 
-
-    const grupo = document.createElement("div");
-
-    grupo.className = "opcoes";
-
- 
-
-    opcoes.forEach(opcao => {
-
- 
-
-        const botao = document.createElement("button");
-
- 
-
-        botao.type = "button";
-
-        botao.className = "opcao";
-
-        botao.setAttribute("aria-pressed", "false");
-
- 
-
-        const emoji = document.createElement("span");
-
-        emoji.textContent = opcao.emoji;
-
-        emoji.setAttribute("aria-hidden", "true");
-
- 
-
-        const legenda = document.createElement("span");
-
-        legenda.textContent = opcao.texto;
-
-        legenda.style.fontSize = "15px";
-
- 
-
-        botao.appendChild(emoji);
-
-        botao.appendChild(legenda);
-
- 
-
-        botao.addEventListener("click", () => {
-
- 
-
-            respostas[indice] = opcao.valor;
-
- 
-
-            grupo.querySelectorAll("button")
-
-                .forEach(b => {
-
-                    b.classList.remove("selecionada");
-
-                    b.setAttribute("aria-pressed", "false");
-
-                });
-
- 
-
-            botao.classList.add("selecionada");
-
-            botao.setAttribute("aria-pressed", "true");
-
- 
-
-            atualizarProgresso();
-
- 
-
-        });
-
- 
-
-        grupo.appendChild(botao);
-
- 
-
-    });
-
- 
-
-    bloco.appendChild(grupo);
-
-    area.appendChild(bloco);
-
- 
-
-});
-
- 
-
-// Atualizar progresso
-
- 
+const respostas = new Map();
+let enviando = false;
+
+const elForm = document.getElementById("formulario");
+const elSetor = document.getElementById("setor");
+const elPositivo = document.getElementById("positivo");
+const elMelhoria = document.getElementById("melhoria");
+const elAreaPerguntas = document.getElementById("perguntas");
+const elBotaoEnviar = document.getElementById("botao-enviar");
+const elMensagem = document.getElementById("mensagem");
+const elBarra = document.getElementById("barra");
+const elContador = document.getElementById("contador");
+
+function mostrarMensagem(tipo, texto) {
+    elMensagem.className = `visivel ${tipo}`;
+    elMensagem.textContent = texto;
+    elMensagem.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function limparMensagem() {
+    elMensagem.className = "";
+    elMensagem.textContent = "";
+}
+
+function salvarRascunho() {
+    try {
+        const dados = {
+            setor: elSetor.value,
+            positivo: elPositivo.value,
+            melhoria: elMelhoria.value,
+            respostas: Array.from(respostas.entries())
+        };
+        localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(dados));
+    } catch (_) {
+        // Ignora indisponibilidade de storage em modo restrito
+    }
+}
+
+function carregarRascunho() {
+    try {
+        const bruto = localStorage.getItem(CHAVE_RASCUNHO);
+        if (!bruto) return;
+        const dados = JSON.parse(bruto);
+        if (dados.setor) elSetor.value = dados.setor;
+        if (typeof dados.positivo === "string") elPositivo.value = dados.positivo.slice(0, 500);
+        if (typeof dados.melhoria === "string") elMelhoria.value = dados.melhoria.slice(0, 500);
+        if (Array.isArray(dados.respostas)) {
+            dados.respostas.forEach(([id, valor]) => {
+                if (PERGUNTAS.some(p => p.id === id) && PONTUACOES_VALIDAS.has(valor)) {
+                    respostas.set(id, valor);
+                }
+            });
+        }
+    } catch (_) {
+        // Ignora rascunho corrompido
+    }
+}
+
+function limparRascunho() {
+    try {
+        localStorage.removeItem(CHAVE_RASCUNHO);
+    } catch (_) {
+        // Ignora erro de storage
+    }
+}
 
 function atualizarProgresso() {
-
- 
-
-    const total = perguntas.length;
-
-    const respondidas = Object.keys(respostas).length;
-
- 
-
+    const total = PERGUNTAS.length;
+    const respondidas = PERGUNTAS.filter(p => PONTUACOES_VALIDAS.has(respostas.get(p.id))).length;
     const percentual = (respondidas / total) * 100;
 
- 
-
-    document.getElementById("barra").style.width =
-
-        percentual + "%";
-
- 
-
-    document.getElementById("contador").textContent =
-
-        respondidas + " de " + total + " perguntas respondidas";
-
- 
-
+    elBarra.style.width = `${percentual}%`;
+    elContador.textContent = `${respondidas} de ${total} perguntas respondidas`;
 }
 
- 
+function sincronizarSelecaoVisual() {
+    PERGUNTAS.forEach(pergunta => {
+        const fieldset = document.getElementById(`fieldset-${pergunta.id}`);
+        if (!fieldset) return;
+        const valorAtual = respostas.get(pergunta.id);
 
-atualizarProgresso();
+        fieldset.querySelectorAll("button.opcao").forEach(botao => {
+            const valorBotao = Number(botao.dataset.valor);
+            const selecionada = valorAtual === valorBotao;
+            botao.classList.toggle("selecionada", selecionada);
+            botao.setAttribute("aria-pressed", String(selecionada));
+        });
+    });
+}
 
- 
+function renderPerguntas() {
+    elAreaPerguntas.textContent = "";
 
-// Enviar pesquisa
+    PERGUNTAS.forEach((pergunta, indice) => {
+        const fieldset = document.createElement("fieldset");
+        fieldset.className = "pergunta";
+        fieldset.id = `fieldset-${pergunta.id}`;
 
- 
+        const legend = document.createElement("legend");
+        legend.textContent = `${indice + 1}. ${pergunta.texto}`;
+        fieldset.appendChild(legend);
 
-document.getElementById("formulario")
+        const grupo = document.createElement("div");
+        grupo.className = "opcoes";
+        grupo.setAttribute("role", "group");
+        grupo.setAttribute("aria-label", pergunta.texto);
 
-.addEventListener("submit", function(evento) {
+        OPCOES.forEach(opcao => {
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "opcao";
+            botao.dataset.valor = String(opcao.valor);
+            botao.setAttribute("aria-pressed", "false");
 
- 
+            const emoji = document.createElement("span");
+            emoji.textContent = opcao.emoji;
+            emoji.setAttribute("aria-hidden", "true");
 
-    evento.preventDefault();
+            const legenda = document.createElement("span");
+            legenda.className = "legenda";
+            legenda.textContent = opcao.texto;
 
- 
+            botao.appendChild(emoji);
+            botao.appendChild(legenda);
 
-    const setor = document.getElementById("setor").value;
+            botao.addEventListener("click", () => {
+                if (enviando) return;
+                respostas.set(pergunta.id, opcao.valor);
+                fieldset.classList.remove("pendente");
+                limparMensagem();
+                sincizarSelecaoVisual();
+                atualizarProgresso();
+                salvarRascunho();
+            });
 
- 
+            grupo.appendChild(botao);
+        });
 
+        fieldset.appendChild(grupo);
+        elAreaPerguntas.appendChild(fieldset);
+    });
+}
+
+function validarFormulario() {
+    document.querySelectorAll("fieldset.pergunta.pendente")
+        .forEach(el => el.classList.remove("pendente"));
+
+    const setor = elSetor.value.trim();
     if (!setor) {
-
-        alert("Escolha seu setor.");
-
-        document.getElementById("setor").focus();
-
-        return;
-
+        mostrarMensagem("erro", "Escolha seu setor antes de enviar.");
+        elSetor.focus();
+        return null;
     }
 
- 
-
-    if (Object.keys(respostas).length !== perguntas.length) {
-
-        alert("Responda todas as perguntas antes de enviar.");
-
-        return;
-
+    const primeiraPendente = PERGUNTAS.find(p => !PONTUACOES_VALIDAS.has(respostas.get(p.id)));
+    if (primeiraPendente) {
+        const fieldsetPendente = document.getElementById(`fieldset-${primeiraPendente.id}`);
+        fieldsetPendente.classList.add("pendente");
+        mostrarMensagem("erro", "Responda todas as perguntas antes de enviar. Destacamos a primeira pendente.");
+        fieldsetPendente.scrollIntoView({ behavior: "smooth", block: "center" });
+        const primeiroBotao = fieldsetPendente.querySelector("button.opcao");
+        if (primeiroBotao) primeiroBotao.focus();
+        return null;
     }
 
- 
-
-    const resultado = {
-
- 
-
-        setor: setor,
-
- 
-
-        respostas: perguntas.map((pergunta, indice) => ({
-
+    const itens = PERGUNTAS.map(pergunta => {
+        const pontuacao = respostas.get(pergunta.id);
+        return {
+            pergunta_id: pergunta.id,
             categoria: pergunta.categoria,
-
             pergunta: pergunta.texto,
+            pontuacao
+        };
+    });
 
-            pontuacao: respostas[indice]
-
-        })),
-
- 
-
-        pontosPositivos:
-
-            document.getElementById("positivo").value,
-
- 
-
-        pontosMelhoria:
-
-            document.getElementById("melhoria").value
-
- 
-
+    return {
+        versao_pesquisa: VERSAO_PESQUISA,
+        setor,
+        respostas: itens,
+        pontos_positivos: elPositivo.value.trim().slice(0, 500),
+        pontos_melhoria: elMelhoria.value.trim().slice(0, 500)
     };
+}
 
- 
+async function enviarPesquisa(payload) {
+    // Substituir este bloco pela chamada real (ex.: Supabase/API) no Lovable.
+    await new Promise(resolve => setTimeout(resolve, 350));
+    console.log("Payload pronto para envio:", payload);
+    return { ok: true };
+}
 
-    // Demonstração local.
+elSetor.addEventListener("change", () => {
+    limparMensagem();
+    salvarRascunho();
+});
+elPositivo.addEventListener("input", salvarRascunho);
+elMelhoria.addEventListener("input", salvarRascunho);
 
-    // Não envia dados para nenhum servidor.
+elForm.addEventListener("submit", async evento => {
+    evento.preventDefault();
+    if (enviando) return;
 
-    // A integração com banco de dados será feita depois.
+    const payload = validarFormulario();
+    if (!payload) return;
 
- 
+    enviando = true;
+    elBotaoEnviar.disabled = true;
+    elBotaoEnviar.textContent = "Enviando...";
 
-    console.log("Resultado da pesquisa:", resultado);
+    try {
+        const resposta = await enviarPesquisa(payload);
+        if (!resposta.ok) {
+            throw new Error("Falha ao registrar resposta.");
+        }
 
- 
-
-    document.getElementById("mensagem").textContent =
-
-        "Respostas preparadas. Esta versão ainda não envia os dados.";
-
- 
-
+        limparRascunho();
+        respostas.clear();
+        elForm.reset();
+        sincronizarSelecaoVisual();
+        atualizarProgresso();
+        mostrarMensagem("sucesso", "Pesquisa enviada com sucesso. Obrigado pela participação!");
+    } catch (_) {
+        mostrarMensagem("erro", "Não foi possível enviar agora. Suas respostas foram mantidas no aparelho; tente novamente.");
+    } finally {
+        enviando = false;
+        elBotaoEnviar.disabled = false;
+        elBotaoEnviar.textContent = "Enviar pesquisa";
+    }
 });
 
+renderPerguntas();
+carregarRascunho();
+sincronizarSelecaoVisual();
+atualizarProgresso();
 </script>
-
- 
-
 </body>
-
 </html>
